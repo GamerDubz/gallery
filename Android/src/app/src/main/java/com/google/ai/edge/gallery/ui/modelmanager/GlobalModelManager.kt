@@ -105,6 +105,7 @@ import com.google.ai.edge.gallery.data.GalleryDeepLinkTarget
 import com.google.ai.edge.gallery.data.ImportOrigin
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.data.ModelManagerEntry
+import com.google.ai.edge.gallery.data.ModelType
 import com.google.ai.edge.gallery.data.OssModelImportLogger
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.data.supportModelBenchmark
@@ -470,13 +471,14 @@ fun GlobalModelManager(
       }
     }
 
-  LaunchedEffect(modelImportingUpdateTrigger, allTasks) {
+  LaunchedEffect(modelImportingUpdateTrigger, allTasks, supplementaryModelsSize) {
     val allowlistModels = viewModel.allowlistModels
     val allowlistOrderMap = allowlistModels.withIndex().associate { it.value.name to it.index }
 
     val sortedModels =
-      viewModel
-        .getAllModels()
+      (viewModel.getAllModels() +
+          uiState.supplementaryModels.filter { it.modelType == ModelType.TRACKING })
+        .distinctBy { it.name }
         // Filter to include only top-level models (those without a parent).
         .filter { !it.isVariant }
         .distinctBy { it.name }
